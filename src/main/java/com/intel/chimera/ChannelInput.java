@@ -18,31 +18,54 @@
 package com.intel.chimera;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.channels.ReadableByteChannel;
 
-public class ChannelInput extends StreamInput {
+public class ChannelInput implements Input {
+  private static final int MAX_SKIP_BUFFER_SIZE = 2048;
+
   private ReadableByteChannel channel;
-  boolean isChannelReadSupported = true;
 
   public ChannelInput(
-      InputStream inputStream,
-      int bufferSize) {
-    super(inputStream, bufferSize);
-    this.channel = (ReadableByteChannel) inputStream;
+      ReadableByteChannel channel) {
+    this.channel = channel;
   }
 
   public int read(ByteBuffer dst) throws IOException {
-    if (isChannelReadSupported) {
-      try {
-        return channel.read(dst);
-      } catch (UnsupportedOperationException e) {
-        isChannelReadSupported = false;
-        return super.read(dst);
-      }
-    } else {
-      return super.read(dst);
+    return channel.read(dst);
+  }
+
+  @Override
+  public long skip(long n) throws IOException {
+    long remaining = n;
+    int nr;
+
+    if (n <= 0) {
+      return 0;
     }
+
+    int size = (int)Math.min(MAX_SKIP_BUFFER_SIZE, remaining);
+    ByteBuffer skipBuffer = ByteBuffer.allocateDirect(size);
+    while (remaining > 0) {
+      skipBuffer.clear();
+      skipBuffer.limit((int)Math.min(size, remaining));
+      nr = read(skipBuffer);
+      if (nr < 0) {
+        break;
+      }
+      remaining -= nr;
+    }
+
+    return n - remaining;
+  }
+
+  @Override
+  public int available() throws IOException {
+    return 0;
+  }
+
+  @Override
+  public void close() throws IOException {
+    channel.close();
   }
 }
