@@ -52,13 +52,6 @@ public class StreamInput implements Input {
     return total;
   }
 
-  private byte[] getBuf() {
-    if (buf == null) {
-      buf = new byte[bufferSize];
-    }
-    return buf;
-  }
-
   @Override
   public long skip(long n) throws IOException {
     return in.skip(n);
@@ -72,5 +65,12 @@ public class StreamInput implements Input {
   @Override
   public void close() throws IOException {
     in.close();
+  }
+  
+  private byte[] getBuf() {
+    if (buf == null) {
+      buf = new byte[bufferSize];
+    }
+    return buf;
   }
 }
