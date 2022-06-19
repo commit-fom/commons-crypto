@@ -25,7 +25,11 @@ cd /home/crypto # must agree with virtual mount in docker-compose.yaml
 mvn package
 mvn -DskipTests package -P linux-aarch64
 mvn -DskipTests package -P win64
+mvn -DskipTests package -P linux64
 
 # Run the 32-bit builds.
 mvn -DskipTests package -P linux-armhf
 mvn -DskipTests package -P linux-arm
+mvn -DskipTests package -P win32
+
+# see separate script for optional linux32 build
