@@ -17,7 +17,7 @@
 
 # Script to build linux32 native file under Docker
 
-# MUST not be run before build.sh
+# MUST not be run before build-x86_64
 
 set -ex
 
